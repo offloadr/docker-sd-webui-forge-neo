@@ -24,6 +24,12 @@ The upstream Forge Neo repository is checked periodically for updates. These bad
 
 The image is published as `ghcr.io/offloadr/sd-webui-forge-neo`.
 
+All image variants omit the bundled OpenPose and PiDiNet implementations.
+This also removes the OpenPose JSON editor, DWPose and Animal Pose, and the
+PiDiNet sketch, scribble and soft-edge preprocessors. DensePose and HED remain
+available. You can still supply an existing pose map to ControlNet with the
+preprocessor set to None.
+
 > The image moved here from `ghcr.io/radiatingreverberations`. The old name still receives
 > every update for now, but new setups should use `ghcr.io/offloadr`.
 

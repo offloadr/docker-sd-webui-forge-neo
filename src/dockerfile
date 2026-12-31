@@ -8,8 +8,10 @@ ARG REFRESH_FORGE_NEO=0
 RUN echo "${REFRESH_FORGE_NEO}" >/tmp/forge-neo-refresh
 ARG FORGE_NEO_VERSION=neo
 ADD https://github.com/Haoming02/sd-webui-forge-classic/archive/${FORGE_NEO_VERSION}.tar.gz /tmp/forge-neo.tar.gz
-RUN mkdir -p /sd-webui-forge-neo && \
+RUN --mount=type=bind,source=prepare-source.py,target=/tmp/prepare-source.py \
+    mkdir -p /sd-webui-forge-neo && \
     tar -xzf /tmp/forge-neo.tar.gz -C /sd-webui-forge-neo --strip-components=1 && \
+    "${OFFLOADR_VENV}/bin/python" /tmp/prepare-source.py /sd-webui-forge-neo && \
     rm /tmp/forge-neo.tar.gz
 
 FROM ${BASE_IMAGE} AS runtime-files
@@ -70,6 +72,8 @@ COPY --link --from=forge-source --exclude=backend/huggingface /sd-webui-forge-ne
 RUN --mount=type=bind,from=forge-dependencies,source=/opt/venv,target=/opt/venv \
     --mount=type=bind,from=forge-dependencies,source=/sd-webui-forge-neo/backend/huggingface,target=/sd-webui-forge-neo/backend/huggingface \
     --mount=type=bind,from=runtime-files,source=/runtime/warmup.sh,target=/tmp/forge-warmup.sh \
+    --mount=type=bind,source=controlnet.patch,target=/tmp/controlnet.patch \
+    git apply /tmp/controlnet.patch && \
     PYTHONDONTWRITEBYTECODE=1 UV_CACHE_DIR=/tmp/forge-uv-cache sh /tmp/forge-warmup.sh
 
 # Application source and generated startup artifacts form the final layer.
